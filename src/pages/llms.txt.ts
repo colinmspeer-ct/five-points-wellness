@@ -23,6 +23,7 @@ export function GET() {
     link("Services", "/services"),
     link("Book an appointment", "/book-appointment"),
     link("Contact", "/contact"),
+    link("Blog", "/blog/"),
     link("Acupuncture in Philadelphia", "/acupuncture"),
     link("Orthopedic dry needling", "/acupuncture/dry-needling"),
     link("Microneedling", "/microneedling"),
