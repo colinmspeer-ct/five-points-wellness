@@ -1,0 +1,67 @@
+---
+import { href, absUrl } from "../../lib/legacy";
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { blogMeta, postExcerpt, postPath, publishedPosts } from "../../data/blog";
+import { practice } from "../../data/site";
+
+const posts = publishedPosts();
+const crumbs = [
+  { name: "Home", href: "/" },
+  { name: "Blog", href: "/blog/" },
+];
+const blogNode = {
+  "@type": "Blog",
+  "@id": `${absUrl("/blog/")}#blog`,
+  name: blogMeta.h1,
+  description: blogMeta.description,
+  url: absUrl("/blog/"),
+  publisher: { "@id": `${practice.url}/#practice` },
+  blogPost: posts.map((post) => ({
+    "@type": "BlogPosting",
+    headline: post.title,
+    url: absUrl(postPath(post)),
+    datePublished: post.date,
+  })),
+};
+const formatDate = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+---
+
+<Base title={blogMeta.title} description={blogMeta.description} crumbs={crumbs} extraGraph={[blogNode]}>
+  <link slot="head" rel="alternate" type="application/rss+xml" title="Five Points Wellness blog" href="/blog/rss.xml" />
+  <PageHero lede={blogMeta.intro}>{blogMeta.h1}</PageHero>
+  <section class="band">
+    <div class="narrow prose">
+      {posts.length === 0 ? (
+        <p>
+          No articles yet. The first ones are in review. In the meantime, read about{" "}
+          <a href={href("/acupuncture")}>acupuncture in Philadelphia</a>, our{" "}
+          <a href={href("/acupuncture/dry-needling")}>orthopedic dry needling</a>, or{" "}
+          <a href={href("/services")}>everything we offer</a>.
+        </p>
+      ) : (
+        <ul class="dots">
+          {posts.map((post) => (
+            <li>
+              <h2><a href={href(postPath(post))}>{post.title}</a></h2>
+              <p><time datetime={post.date}>{formatDate(post.date)}</time></p>
+              <p>{postExcerpt(post)}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <h2>Our services</h2>
+      <ul class="dots">
+        <li><a href={href("/acupuncture")}>Acupuncture in Philadelphia</a></li>
+        <li><a href={href("/acupuncture/dry-needling")}>Orthopedic dry needling</a></li>
+        <li><a href={href("/microneedling")}>Microneedling</a></li>
+        <li><a href={href("/services")}>All services</a></li>
+        <li><a href={href("/book-appointment")}>Book an appointment</a></li>
+      </ul>
+      <p><a href="/blog/rss.xml">RSS feed</a></p>
+    </div>
+  </section>
+  <section class="band"><div class="narrow"><CtaBand /></div></section>
+</Base>

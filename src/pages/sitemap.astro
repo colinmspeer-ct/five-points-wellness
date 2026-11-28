@@ -4,10 +4,11 @@ import Base from "../layouts/Base.astro";
 import { areas } from "../data/areas";
 import { catalog } from "../data/catalog";
 import PageHero from "../components/PageHero.astro";
+import { publishedPosts, postPath } from "../data/blog";
 
 const title = "Sitemap | Five Points Wellness";
 const description =
-  "HTML sitemap of every indexable Five Points Wellness page: services, area hubs, service-by-area pages, and about and contact.";
+  "HTML sitemap of every indexable Five Points Wellness page: services, area hubs, service-by-area pages, the blog, and about and contact.";
 const crumbs = [
   { name: "Home", href: "/" },
   { name: "Sitemap", href: "/sitemap/" },
@@ -17,6 +18,7 @@ const about = catalog.filter((page) => page.group === "About and contact");
 const services = catalog.filter((page) => page.group === "Services");
 const hubs = catalog.filter((page) => page.group === "Area hubs");
 const byArea = catalog.filter((page) => page.group === "Service by area");
+const posts = publishedPosts();
 ---
 
 <Base title={title} description={description} crumbs={crumbs}>
@@ -29,6 +31,15 @@ const byArea = catalog.filter((page) => page.group === "Service by area");
         <ul class="dots">
           {about.map((page) => (
             <li><a href={href(page.href)}>{page.title}</a></li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2>Blog</h2>
+        <ul class="dots">
+          <li><a href={href("/blog/")}>Acupuncture and Chinese Medicine Articles</a></li>
+          {posts.map((post) => (
+            <li><a href={href(postPath(post))}>{post.title}</a></li>
           ))}
         </ul>
       </section>

@@ -1,0 +1,88 @@
+---
+import { href, absUrl } from "../../lib/legacy";
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { builtPosts, lastModified, postPath, type BlogPost } from "../../data/blog";
+import { practice } from "../../data/site";
+
+export function getStaticPaths() {
+  return builtPosts().map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: BlogPost };
+const url = absUrl(postPath(post));
+const personId = `${practice.url}/about#cara`;
+const practiceId = `${practice.url}/#practice`;
+const title = post.metaTitle ?? `${post.title} | Five Points Wellness`;
+const crumbs = [
+  { name: "Home", href: "/" },
+  { name: "Blog", href: "/blog/" },
+  { name: post.title, href: postPath(post) },
+];
+const graph: Record<string, unknown>[] = [
+  {
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: post.title,
+    description: post.description,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    url,
+    datePublished: post.date,
+    dateModified: lastModified(post),
+    author: { "@id": post.author === "Cara Speer" ? personId : practiceId },
+    publisher: { "@id": practiceId },
+  },
+];
+if (post.faqs?.length) {
+  graph.push({
+    "@type": "FAQPage",
+    mainEntity: post.faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  });
+}
+const formatDate = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+---
+
+<Base title={title} description={post.description} crumbs={crumbs} extraGraph={graph} noindex={post.noindex} ogType="article">
+  <link slot="head" rel="alternate" type="application/rss+xml" title="Five Points Wellness blog" href="/blog/rss.xml" />
+  <PageHero>{post.title}</PageHero>
+  <section class="band">
+    <article class="narrow prose">
+      <p>
+        By {post.author ?? practice.shortName} · Published <time datetime={post.date}>{formatDate(post.date)}</time>
+        {post.updated && <> · Updated <time datetime={post.updated}>{formatDate(post.updated)}</time></>}
+      </p>
+      <p><strong>{post.answer}</strong></p>
+      {post.sections.map((section) => (
+        <section>
+          <h2>{section.heading}</h2>
+          {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </section>
+      ))}
+      {post.faqs?.length ? (
+        <section>
+          <h2>Questions</h2>
+          {post.faqs.map((faq) => (
+            <div>
+              <h3>{faq.question}</h3>
+              <p>{faq.answer}</p>
+            </div>
+          ))}
+        </section>
+      ) : null}
+      <section>
+        <h2>Related services</h2>
+        <ul class="dots">
+          {post.relatedPages.map((page) => <li><a href={href(page.href)}>{page.label}</a></li>)}
+          <li><a href={href("/blog/")}>All Five Points Wellness articles</a></li>
+        </ul>
+      </section>
+    </article>
+  </section>
+  <section class="band"><div class="narrow"><CtaBand /></div></section>
+</Base>

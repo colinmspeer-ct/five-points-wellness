@@ -11,9 +11,10 @@ interface Props {
   crumbs?: Crumb[];
   extraGraph?: Record<string, unknown>[];
   noindex?: boolean;
+  ogType?: "website" | "article";
 }
 
-const { title, description, crumbs = [], extraGraph = [], noindex = false } = Astro.props;
+const { title, description, crumbs = [], extraGraph = [], noindex = false, ogType = "website" } = Astro.props;
 const canonical = canonicalFor(new URL(Astro.url.pathname, practice.url).pathname);
 const personId = `${practice.url}/about#cara`;
 const practiceId = `${practice.url}/#practice`;
@@ -123,7 +124,7 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": grap
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={`${practice.url}/images/five-points-wellness-logo-social.jpg`} />
     <meta property="og:site_name" content={practice.name} />

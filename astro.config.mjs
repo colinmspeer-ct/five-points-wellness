@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LEGACY_PATHS, MOVED_TO_LEGACY, canonicalPath } from './src/lib/legacy.ts';
+import { builtPosts, lastModified, postPath } from './src/data/blog.ts';
 
 const SITE = 'https://fivepointswellness.com';
 
@@ -32,13 +33,19 @@ export default defineConfig({
             fs.rmdirSync(folder);
           }
 
+          // Blog: noindex posts stay out of the sitemap; posts carry their own lastmod.
+          const noindexBlog = new Set(builtPosts().filter((post) => post.noindex).map((post) => postPath(post)));
+          const blogLastmod = new Map(builtPosts().map((post) => [postPath(post), lastModified(post)]));
+
           const locs = pages
             .map((page) => {
               const raw = typeof page.pathname === 'string' ? page.pathname : '';
               if (raw.includes('404')) return '';
               const bare = `/${raw}`.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, '');
               if (MOVED_TO_LEGACY[bare]) return '';
-              return SITE + canonicalPath(raw);
+              const canon = canonicalPath(raw);
+              if (noindexBlog.has(canon)) return '';
+              return SITE + canon;
             })
             .filter(Boolean);
           const unique = [...new Set(locs)].sort((a, b) => a.localeCompare(b));
@@ -46,7 +53,7 @@ export default defineConfig({
           const urlset = [
             '<?xml version="1.0" encoding="UTF-8"?>',
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-            ...unique.map((loc) => `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`),
+            ...unique.map((loc) => `  <url><loc>${loc}</loc><lastmod>${blogLastmod.get(loc.slice(SITE.length)) ?? lastmod}</lastmod></url>`),
             '</urlset>',
             '',
           ].join('\n');
